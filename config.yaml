@@ -1,0 +1,52 @@
+base_model: Qwen/Qwen3-4B-Base
+trust_remote_code: true
+
+# ---------- DPO / RLHF ----------
+rl: dpo
+
+datasets:
+  - path: Daksh1/dpo
+    split: train
+    type: chat_template.default
+
+    field_messages: messages
+    field_chosen: chosen
+    field_rejected: rejected
+
+    message_property_mappings:
+      role: role
+      content: content
+
+    roles:
+      user: ["user"]
+      assistant: ["assistant"]
+      system: ["system"]
+
+
+sequence_len: 2048
+sample_packing: false
+pad_to_sequence_len: true
+
+micro_batch_size: 1   
+gradient_accumulation_steps: 16   
+num_epochs: 1
+
+
+optimizer: paged_adamw_32bit
+learning_rate: 5.0e-6 
+lr_scheduler: cosine
+warmup_steps: 100
+weight_decay: 0.0
+max_grad_norm: 1.0
+
+
+bf16: true   
+fp16: false
+tf32: true
+
+gradient_checkpointing: true
+
+output_dir: ./outputs/qwen3-4b-base-grpo
+
+saves_per_epoch: 4
+logging_steps: 10
